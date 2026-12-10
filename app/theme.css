@@ -1,10 +1,11 @@
-/* Rion Player desktop cinema theme for Jellyfin web.
+/* Rion Player desktop cinema theme for Jellyfin 12 / Web (MUI + legacy).
    Keeps Bonfire profiles and Jellyfin Enhanced / Seerr tabs intact. */
 
 :root {
   --rion-bg: #0f1116;
   --rion-surface: #14171e;
   --rion-raised: #1c202a;
+  --rion-hover: #252a36;
   --rion-border: rgba(238, 240, 245, 0.08);
   --rion-border-strong: rgba(238, 240, 245, 0.16);
   --rion-text: #eef0f5;
@@ -13,13 +14,29 @@
   --rion-accent: #b4d7ed;
   --rion-accent-ink: #0f1116;
   --rion-ease: cubic-bezier(0.22, 1, 0.36, 1);
+
+  /* Jellyfin 12 / MUI theme tokens */
+  --jf-palette-primary-main: #b4d7ed !important;
+  --jf-palette-primary-dark: #8dbbd8 !important;
+  --jf-palette-primary-contrastText: #0f1116 !important;
+  --jf-palette-secondary-main: #b4d7ed !important;
+  --jf-palette-secondary-contrastText: #0f1116 !important;
+  --jf-palette-background-default: #0f1116 !important;
+  --jf-palette-background-paper: #14171e !important;
+  --jf-palette-AppBar-defaultBg: rgba(15, 17, 22, 0.82) !important;
+  --jf-palette-AppBar-transparentBg: rgba(15, 17, 22, 0.4) !important;
+  --jf-palette-text-primary: #eef0f5 !important;
+  --jf-palette-text-secondary: #a3a9b8 !important;
+  --jf-palette-divider: rgba(238, 240, 245, 0.08) !important;
+  --jf-card-borderRadius: 12px !important;
 }
 
 /* Base surfaces and typography */
 html,
 body,
 .skinBody,
-.backgroundContainer {
+.backgroundContainer,
+.mainAnimatedPages {
   background-color: var(--rion-bg) !important;
   color: var(--rion-text);
   font-family: "Segoe UI Variable", "Segoe UI", system-ui, -apple-system, sans-serif !important;
@@ -27,11 +44,16 @@ body,
 }
 
 .backgroundContainer.withBackdrop {
-  background-color: rgba(15, 17, 22, 0.84) !important;
+  background: linear-gradient(
+    to bottom,
+    rgba(15, 17, 22, 0.72) 0%,
+    rgba(15, 17, 22, 0.88) 45%,
+    rgba(15, 17, 22, 0.96) 100%
+  ) !important;
 }
 
 .backdropImage {
-  filter: saturate(0.95) brightness(0.72);
+  filter: saturate(0.92) brightness(0.68);
 }
 
 /* Thin dark scrollbars */
@@ -50,26 +72,159 @@ body,
 }
 
 ::-webkit-scrollbar-thumb:hover {
-  background: rgba(238, 240, 245, 0.26);
+  background: rgba(238, 240, 245, 0.28);
 }
 
-/* Quiet translucent top header */
+/* ==========================================================================
+   Top Navigation Bar (MUI AppBar + Legacy Header)
+   ========================================================================== */
+.MuiAppBar-root,
 .skinHeader,
 .skinHeader-withBackground {
-  background: rgba(15, 17, 22, 0.78) !important;
-  backdrop-filter: blur(18px) saturate(135%);
-  -webkit-backdrop-filter: blur(18px) saturate(135%);
-  border-bottom: 1px solid rgba(238, 240, 245, 0.06);
+  background: rgba(15, 17, 22, 0.82) !important;
+  backdrop-filter: blur(20px) saturate(140%);
+  -webkit-backdrop-filter: blur(20px) saturate(140%);
+  border-bottom: 1px solid rgba(238, 240, 245, 0.06) !important;
   box-shadow: none !important;
 }
 
 .skinHeader.semiTransparent {
-  background: linear-gradient(to bottom, rgba(15, 17, 22, 0.74), rgba(15, 17, 22, 0)) !important;
+  background: linear-gradient(to bottom, rgba(15, 17, 22, 0.78), rgba(15, 17, 22, 0)) !important;
   backdrop-filter: none;
   -webkit-backdrop-filter: none;
-  border-bottom-color: transparent;
+  border-bottom-color: transparent !important;
 }
 
+/* Clean pill navigation links in MUI top bar */
+.MuiAppBar-root a.MuiButton-root {
+  border-radius: 8px !important;
+  padding: 6px 12px !important;
+  color: var(--rion-secondary) !important;
+  font-weight: 500 !important;
+  font-size: 14px !important;
+  text-transform: none !important;
+  transition: background-color 140ms var(--rion-ease), color 140ms var(--rion-ease) !important;
+}
+
+.MuiAppBar-root a.MuiButton-root:hover {
+  background: rgba(238, 240, 245, 0.07) !important;
+  color: var(--rion-text) !important;
+}
+
+.MuiAppBar-root a.MuiButton-root[aria-current="page"],
+.MuiAppBar-root a.MuiButton-root.active,
+.MuiAppBar-root a.MuiButton-root.MuiButton-colorPrimary {
+  background: rgba(238, 240, 245, 0.1) !important;
+  color: var(--rion-text) !important;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08);
+}
+
+.MuiAppBar-root a.MuiButton-root .MuiSvgIcon-root {
+  font-size: 18px !important;
+  opacity: 0.78;
+}
+
+/* Brand/home button on top left */
+.MuiAppBar-root a[href="#/"].MuiButton-root {
+  color: var(--rion-text) !important;
+  font-weight: 600 !important;
+}
+
+/* Quiet utility icon buttons on top right */
+.MuiAppBar-root .MuiIconButton-root,
+.MuiAppBar-root .headerButton {
+  color: var(--rion-secondary) !important;
+  border-radius: 8px !important;
+  transition: background-color 140ms var(--rion-ease), color 140ms var(--rion-ease) !important;
+}
+
+.MuiAppBar-root .MuiIconButton-root:hover,
+.MuiAppBar-root .headerButton:hover {
+  background: rgba(238, 240, 245, 0.08) !important;
+  color: var(--rion-text) !important;
+}
+
+/* Make Seerr Recommendations ("Discover") & Requests obvious labeled pills in top bar */
+#je-native-tab-link-recommendations,
+#je-native-tab-link-requests {
+  width: auto !important;
+  height: 34px !important;
+  min-width: 0 !important;
+  padding: 0 12px !important;
+  margin: 0 3px !important;
+  border-radius: 999px !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  gap: 6px !important;
+  font-family: "Segoe UI Variable", "Segoe UI", system-ui, sans-serif !important;
+  font-size: 13px !important;
+  font-weight: 500 !important;
+  line-height: 1 !important;
+  border: 1px solid var(--rion-border-strong) !important;
+  background: var(--rion-raised) !important;
+  color: var(--rion-text) !important;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08) !important;
+}
+
+#je-native-tab-link-recommendations {
+  background: rgba(180, 215, 237, 0.14) !important;
+  border-color: rgba(180, 215, 237, 0.34) !important;
+  color: var(--rion-text) !important;
+}
+
+#je-native-tab-link-recommendations:hover {
+  background: rgba(180, 215, 237, 0.24) !important;
+  border-color: rgba(180, 215, 237, 0.52) !important;
+}
+
+#je-native-tab-link-requests:hover {
+  background: var(--rion-hover) !important;
+  border-color: rgba(238, 240, 245, 0.26) !important;
+}
+
+#je-native-tab-link-recommendations .material-icons,
+#je-native-tab-link-requests .material-icons {
+  font-size: 16px !important;
+  color: var(--rion-accent) !important;
+}
+
+#je-native-tab-link-recommendations::after {
+  content: "Discover";
+}
+
+#je-native-tab-link-requests::after {
+  content: "Requests";
+}
+
+/* Harmonize Bonfire profile bubble & default user avatar (no neon cyan) */
+#profiles-floating-bubble,
+.MuiAvatar-colorDefault {
+  background-color: var(--rion-raised) !important;
+  color: var(--rion-text) !important;
+  border: 1px solid rgba(180, 215, 237, 0.32) !important;
+  border-radius: 999px !important;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08) !important;
+}
+
+#profiles-floating-bubble > * {
+  background: transparent !important;
+  color: var(--rion-text) !important;
+}
+
+#profiles-floating-bubble:hover {
+  background: var(--rion-hover) !important;
+  border-color: rgba(180, 215, 237, 0.55) !important;
+}
+
+.MuiAppBar-root .MuiAvatar-root {
+  width: 32px !important;
+  height: 32px !important;
+  background: var(--rion-raised) !important;
+  color: var(--rion-text) !important;
+  border: 1px solid var(--rion-border-strong) !important;
+}
+
+/* Legacy header tabs */
 .headerTabs .emby-tab-button {
   color: var(--rion-secondary) !important;
   font-weight: 500 !important;
@@ -77,10 +232,7 @@ body,
   transition: color 140ms var(--rion-ease);
 }
 
-.headerTabs .emby-tab-button:hover {
-  color: var(--rion-text) !important;
-}
-
+.headerTabs .emby-tab-button:hover,
 .headerTabs .emby-tab-button-active {
   color: var(--rion-text) !important;
 }
@@ -90,7 +242,104 @@ body,
   background-color: var(--rion-accent) !important;
 }
 
-/* Navigation drawer */
+/* ==========================================================================
+   Remove Play All / Shuffle Split Button on Library Pages
+   ========================================================================== */
+.MuiButtonGroup-root.MuiButtonGroup-contained.MuiButtonGroup-colorPrimary {
+  display: none !important;
+}
+
+/* ==========================================================================
+   MUI Buttons, Chips, Drawers, Popovers, Menus (Replace #00a4dc Cyan)
+   ========================================================================== */
+.MuiButton-containedPrimary {
+  background-color: var(--rion-text) !important;
+  color: var(--rion-accent-ink) !important;
+  border-radius: 999px !important;
+  font-weight: 500 !important;
+  text-transform: none !important;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.25) !important;
+}
+
+.MuiButton-containedPrimary:hover {
+  background-color: #ffffff !important;
+}
+
+.MuiButton-textPrimary,
+.MuiButton-outlinedPrimary,
+.MuiLink-root {
+  color: var(--rion-accent) !important;
+}
+
+.MuiChip-root {
+  background: var(--rion-raised) !important;
+  color: var(--rion-text) !important;
+  border: 1px solid var(--rion-border) !important;
+  font-variant-numeric: tabular-nums;
+}
+
+.MuiPaper-root.MuiMenu-paper,
+.MuiPaper-root.MuiPopover-paper,
+.MuiDrawer-paper,
+.MuiDialog-paper {
+  background-color: var(--rion-surface) !important;
+  background-image: none !important;
+  border: 1px solid var(--rion-border-strong) !important;
+  border-radius: 14px !important;
+  box-shadow: 0 20px 56px rgba(0, 0, 0, 0.6) !important;
+}
+
+.MuiDrawer-paper {
+  border-radius: 0 !important;
+  border-top: 0 !important;
+  border-bottom: 0 !important;
+  border-left: 0 !important;
+}
+
+.MuiMenuItem-root:hover,
+.MuiListItemButton-root:hover {
+  background-color: rgba(238, 240, 245, 0.06) !important;
+}
+
+.MuiListItemButton-root.Mui-selected {
+  background-color: var(--rion-raised) !important;
+  color: var(--rion-text) !important;
+}
+
+/* Replace neon-cyan default empty library / user card backgrounds
+   Use background-color (not background shorthand) so inline poster background-image stays intact. */
+.defaultCardBackground1,
+.defaultCardBackground2,
+.defaultCardBackground3,
+.defaultCardBackground4,
+.defaultCardBackground5 {
+  background-color: #161a24 !important;
+  color: var(--rion-secondary) !important;
+}
+
+.defaultCardBackground2 {
+  background-color: #181a24 !important;
+}
+
+.defaultCardBackground3 {
+  background-color: #151b23 !important;
+}
+
+.defaultCardBackground4 {
+  background-color: #191b22 !important;
+}
+
+.defaultCardBackground5 {
+  background-color: #161b22 !important;
+}
+
+.defaultCardBackground .cardImageIcon {
+  color: rgba(238, 240, 245, 0.42) !important;
+}
+
+/* ==========================================================================
+   Navigation Drawer (Legacy)
+   ========================================================================== */
 .mainDrawer {
   background: var(--rion-surface) !important;
   border-right: 1px solid var(--rion-border);
@@ -115,10 +364,17 @@ body,
   box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08);
 }
 
-/* Section titles */
+/* ==========================================================================
+   Home Sections, Library Grid & Poster Cards
+   ========================================================================== */
+.verticalSection {
+  margin-bottom: 24px !important;
+}
+
 .sectionTitle {
+  font-size: 20px !important;
   font-weight: 500 !important;
-  letter-spacing: -0.01em;
+  letter-spacing: -0.015em;
   color: var(--rion-text) !important;
 }
 
@@ -126,7 +382,6 @@ body,
   color: var(--rion-accent) !important;
 }
 
-/* Poster and episode cards */
 .cardScalable,
 .cardImageContainer,
 .cardOverlayContainer,
@@ -134,27 +389,38 @@ body,
 .cardPadder,
 .chapterThumbContainer,
 .listItemImage {
-  border-radius: 10px !important;
+  border-radius: 12px !important;
 }
 
 .cardScalable {
   overflow: hidden;
-  border: 1px solid rgba(238, 240, 245, 0.07);
+  border: 1px solid rgba(238, 240, 245, 0.08);
   background-color: var(--rion-surface) !important;
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.32);
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.36);
   transition: transform 180ms var(--rion-ease), border-color 180ms var(--rion-ease), box-shadow 180ms var(--rion-ease);
 }
 
 .card:hover .cardScalable,
 .card:focus-within .cardScalable {
-  transform: translateY(-2px);
-  border-color: rgba(238, 240, 245, 0.24);
-  box-shadow: 0 10px 26px rgba(0, 0, 0, 0.5);
+  transform: translateY(-3px);
+  border-color: rgba(238, 240, 245, 0.28);
+  box-shadow: 0 14px 32px rgba(0, 0, 0, 0.56);
 }
 
 .cardOverlayContainer {
-  background: rgba(15, 17, 22, 0.42) !important;
+  background: rgba(15, 17, 22, 0.44) !important;
   transition: opacity 160ms var(--rion-ease), background-color 160ms var(--rion-ease);
+}
+
+/* Center play button on hovered poster cards */
+.cardOverlayFab-primary {
+  background: rgba(238, 240, 245, 0.92) !important;
+  color: var(--rion-accent-ink) !important;
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.45) !important;
+}
+
+.cardOverlayFab-primary:hover {
+  background: #ffffff !important;
 }
 
 .visualCardBox,
@@ -170,27 +436,29 @@ body,
 }
 
 .cardText {
-  padding-top: 6px;
+  padding-top: 8px;
 }
 
 .cardText-first,
 .cardText-first > a {
   color: var(--rion-text) !important;
   font-weight: 500 !important;
+  font-size: 14px !important;
 }
 
 .cardText-secondary,
 .cardText-secondary > a {
   color: var(--rion-secondary) !important;
+  font-size: 12px !important;
   font-variant-numeric: tabular-nums;
 }
 
 /* Inset rounded playback progress bar */
 .innerCardFooter {
-  background: linear-gradient(to top, rgba(15, 17, 22, 0.88), rgba(15, 17, 22, 0)) !important;
-  padding: 12px 8px 8px !important;
-  border-bottom-left-radius: 10px;
-  border-bottom-right-radius: 10px;
+  background: linear-gradient(to top, rgba(15, 17, 22, 0.9), rgba(15, 17, 22, 0)) !important;
+  padding: 14px 10px 10px !important;
+  border-bottom-left-radius: 12px;
+  border-bottom-right-radius: 12px;
 }
 
 .itemProgressBar {
@@ -205,10 +473,10 @@ body,
   border-radius: 999px !important;
 }
 
-/* Quiet badges instead of bright blue circles */
+/* Quiet glass indicators instead of bright blue circles */
 .playedIndicator,
 .countIndicator {
-  background: rgba(15, 17, 22, 0.82) !important;
+  background: rgba(15, 17, 22, 0.84) !important;
   color: var(--rion-text) !important;
   border: 1px solid rgba(238, 240, 245, 0.16);
   backdrop-filter: blur(8px);
@@ -220,7 +488,22 @@ body,
   color: var(--rion-accent) !important;
 }
 
-/* Buttons */
+/* Quiet A-Z alphabet rail */
+.alphaPickerRow button,
+.alphaPickerButton {
+  color: var(--rion-muted) !important;
+  transition: color 120ms var(--rion-ease);
+}
+
+.alphaPickerRow button:hover,
+.alphaPickerButton:hover,
+.alphaPickerButton-selected {
+  color: var(--rion-text) !important;
+}
+
+/* ==========================================================================
+   Legacy Buttons, Inputs & Detail Pages
+   ========================================================================== */
 .button-submit,
 .emby-button.button-submit,
 .button-accent {
@@ -247,7 +530,7 @@ body,
 }
 
 .raised:not(.button-submit):not(.button-delete):hover {
-  background: #252a36 !important;
+  background: var(--rion-hover) !important;
   border-color: rgba(238, 240, 245, 0.24) !important;
 }
 
@@ -255,13 +538,6 @@ body,
   margin-top: 10px !important;
 }
 
-.paper-icon-button-light:hover,
-.headerButton:hover {
-  background: rgba(238, 240, 245, 0.08) !important;
-  color: var(--rion-text) !important;
-}
-
-/* Detail page layout & metadata */
 .detailRibbon {
   background: transparent !important;
 }
@@ -287,13 +563,22 @@ body,
 
 .detailButton {
   border-radius: 999px !important;
-  transition: background-color 140ms var(--rion-ease), transform 120ms var(--rion-ease);
+  background: rgba(28, 32, 42, 0.72) !important;
+  border: 1px solid var(--rion-border-strong) !important;
+  backdrop-filter: blur(12px);
+  transition: background-color 140ms var(--rion-ease), border-color 140ms var(--rion-ease), transform 120ms var(--rion-ease);
+}
+
+.detailButton:hover {
+  background: rgba(37, 42, 54, 0.9) !important;
+  border-color: rgba(238, 240, 245, 0.28) !important;
 }
 
 .btnPlay.detailButton {
   background: var(--rion-text) !important;
   color: var(--rion-accent-ink) !important;
-  padding: 0 20px !important;
+  border-color: transparent !important;
+  padding: 0 22px !important;
 }
 
 .btnPlay.detailButton:hover {
@@ -302,6 +587,16 @@ body,
 
 .btnPlay.detailButton .material-icons {
   color: var(--rion-accent-ink) !important;
+}
+
+/* Episode / list rows */
+.listItem {
+  border-radius: 10px !important;
+  transition: background-color 140ms var(--rion-ease);
+}
+
+.listItem:hover {
+  background: rgba(238, 240, 245, 0.05) !important;
 }
 
 /* Inputs & selects */
@@ -334,7 +629,7 @@ body,
   color: var(--rion-accent-ink) !important;
 }
 
-/* Dialogs, popovers, action sheets */
+/* Dialogs & action sheets */
 .dialog,
 .actionSheet,
 .formDialogHeader,
@@ -355,10 +650,12 @@ body,
   background: rgba(238, 240, 245, 0.06) !important;
 }
 
-/* Video player OSD */
+/* ==========================================================================
+   Video Player OSD
+   ========================================================================== */
 .videoOsdBottom {
-  background: linear-gradient(to top, rgba(0, 0, 0, 0.85), rgba(0, 0, 0, 0)) !important;
-  padding-top: 40px !important;
+  background: linear-gradient(to top, rgba(0, 0, 0, 0.86), rgba(0, 0, 0, 0)) !important;
+  padding-top: 44px !important;
 }
 
 .osdHeader {
@@ -380,17 +677,42 @@ body,
   background: #ffffff !important;
 }
 
-/* Harmonize Jellyfin Enhanced / Seerr controls gently */
+/* ==========================================================================
+   Jellyfin Enhanced / Seerr Recommendations & Requests Polish
+   ========================================================================== */
+.je-backdrop {
+  opacity: 0.28 !important;
+  filter: blur(24px) saturate(0.85) !important;
+}
+
+.jellyseerr-card .cardImageContainer,
+.je-recommendations-tile .cardScalable {
+  border-radius: 12px !important;
+}
+
+/* Move Movie / Series badge off the poster artwork and neatly under the title */
+.jellyseerr-card .jellyseerr-media-badge-movie,
+.jellyseerr-card .jellyseerr-media-badge-series {
+  display: none !important;
+}
+
+.jellyseerr-card[data-media-type="movie"] .jellyseerr-meta::before {
+  content: "Movie";
+  margin-right: 6px;
+  color: var(--rion-secondary);
+}
+
+.jellyseerr-card[data-media-type="tv"] .jellyseerr-meta::before {
+  content: "Series";
+  margin-right: 6px;
+  color: var(--rion-secondary);
+}
+
 .jellyseerr-filter-btn,
 .jellyseerr-filters-btn,
 .jellyseerr-sort-btn {
   border-radius: 8px !important;
   border-color: var(--rion-border-strong) !important;
-}
-
-.jellyseerr-card .cardImageContainer,
-.je-recommendations-tile .cardScalable {
-  border-radius: 10px !important;
 }
 
 /* Focus ring for keyboard users */

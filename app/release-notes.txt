@@ -1,4 +1,7 @@
-### Automatic Updates
-- **Self-updating app** checks GitHub releases on launch, downloads new Windows and Linux AppImage updates in the background, and installs automatically when you restart or quit
-- **Live download progress** appears directly inside the What’s New sheet with a one-click **Restart and install** button once verified
-- Trigger an update check anytime from `Help → Check for Updates…` or the right-click menu
+### Navigation & Discovery
+- **Labeled Discover and Requests buttons** in the top bar make Seerr recommendations for new movies and series easy to spot right away
+- **Removed Play All / Shuffle** split button from Movies and Shows library pages
+
+### Cinema Theme Polish
+- **Full Jellyfin 12 / MUI obsidian theme** replaces bright cyan accents, empty library tiles, and profile bubbles with dark obsidian surfaces, subtle hairlines, and frosted glass navigation
+- **Cleaner recommendation posters** move the Movie and Series badges neatly under each title instead of covering the poster art
