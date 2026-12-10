@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; form-action 'none'; base-uri 'none'">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>What’s New</title>
+  <link rel="stylesheet" href="whats-new.css">
+  <script defer src="whats-new.js"></script>
+</head>
+<body>
+  <div class="sheet">
+    <header class="header">
+      <div class="brand-row">
+        <img class="mark" src="../assets/icon.png" width="36" height="36" alt="">
+        <div class="meta">
+          <span class="badge" id="badge">
+            <span class="dot" aria-hidden="true"></span>
+            <span id="badge-text">Installed</span>
+          </span>
+          <h1 id="title">Rion Player</h1>
+        </div>
+      </div>
+      <p class="subtitle" id="subtitle">What changed in this release</p>
+    </header>
+
+    <main class="body" id="notes" aria-label="Release notes"></main>
+
+    <footer class="footer">
+      <button type="button" class="link-btn" id="github-btn">View on GitHub</button>
+      <div class="actions">
+        <button type="button" class="secondary-btn" id="later-btn" hidden>Later</button>
+        <button type="button" class="primary-btn" id="primary-btn">Continue</button>
+      </div>
+    </footer>
+  </div>
+</body>
+</html>

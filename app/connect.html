@@ -9,16 +9,22 @@
   <script defer src="connect.js"></script>
 </head>
 <body>
-  <main>
-    <div class="brand"><img src="../assets/icon.png" width="32" height="32" alt=""> Rion Player</div>
+  <main class="card">
+    <div class="brand">
+      <img src="../assets/icon.png" width="32" height="32" alt="">
+      <span>Rion Player</span>
+    </div>
     <h1>Connect to Jellyfin</h1>
-    <p>Enter the server address your host shared with you.</p>
+    <p class="lead">Enter the HTTPS address your server host shared with you</p>
     <form>
       <label for="server">Server address</label>
       <input id="server" name="server" spellcheck="false" autocomplete="off" placeholder="https://media.example.com" required>
-      <button type="submit">Connect</button>
+      <div class="actions">
+        <button type="submit">Connect</button>
+      </div>
       <p class="status" role="status" aria-live="polite"></p>
     </form>
+    <p class="hint">Press <kbd>Alt</kbd> anytime for Server, Theme, and What’s New</p>
   </main>
 </body>
 </html>

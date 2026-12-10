@@ -22,11 +22,11 @@ The Windows installer is unsigned, so Windows may show a SmartScreen prompt. You
 2. Sign in with the Jellyfin account they shared with you.
 3. Pick your family profile under **Who’s watching?** if the server offers profiles. You can switch again from the Jellyfin header.
 
-Choose **Server → Change Server** if you need to connect to another Jellyfin server.
+Choose **Server → Change Server** (press `Alt` or right-click anywhere) to switch servers, or toggle **View → Rion Cinema Theme** between the obsidian desktop theme and default Jellyfin.
 
 ## What’s new
 
-Rion Player shows release notes on launch once per version. You can reopen them any time from **Help → What’s New**. Published updates link to their download page. The installed version also includes its notes for offline use.
+Rion Player opens a release sheet on launch once per version and whenever a newer GitHub release is published. Reopen it any time from **Help → What’s New** or by pressing `F1`. Published updates link directly to their download page, and installed versions keep their notes offline.
 
 ## Build from source
 

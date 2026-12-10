@@ -1,0 +1,400 @@
+/* Rion Player desktop cinema theme for Jellyfin web.
+   Keeps Bonfire profiles and Jellyfin Enhanced / Seerr tabs intact. */
+
+:root {
+  --rion-bg: #0f1116;
+  --rion-surface: #14171e;
+  --rion-raised: #1c202a;
+  --rion-border: rgba(238, 240, 245, 0.08);
+  --rion-border-strong: rgba(238, 240, 245, 0.16);
+  --rion-text: #eef0f5;
+  --rion-secondary: #a3a9b8;
+  --rion-muted: #7a8296;
+  --rion-accent: #b4d7ed;
+  --rion-accent-ink: #0f1116;
+  --rion-ease: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* Base surfaces and typography */
+html,
+body,
+.skinBody,
+.backgroundContainer {
+  background-color: var(--rion-bg) !important;
+  color: var(--rion-text);
+  font-family: "Segoe UI Variable", "Segoe UI", system-ui, -apple-system, sans-serif !important;
+  -webkit-font-smoothing: antialiased;
+}
+
+.backgroundContainer.withBackdrop {
+  background-color: rgba(15, 17, 22, 0.84) !important;
+}
+
+.backdropImage {
+  filter: saturate(0.95) brightness(0.72);
+}
+
+/* Thin dark scrollbars */
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  background: rgba(238, 240, 245, 0.14);
+  border-radius: 8px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(238, 240, 245, 0.26);
+}
+
+/* Quiet translucent top header */
+.skinHeader,
+.skinHeader-withBackground {
+  background: rgba(15, 17, 22, 0.78) !important;
+  backdrop-filter: blur(18px) saturate(135%);
+  -webkit-backdrop-filter: blur(18px) saturate(135%);
+  border-bottom: 1px solid rgba(238, 240, 245, 0.06);
+  box-shadow: none !important;
+}
+
+.skinHeader.semiTransparent {
+  background: linear-gradient(to bottom, rgba(15, 17, 22, 0.74), rgba(15, 17, 22, 0)) !important;
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+  border-bottom-color: transparent;
+}
+
+.headerTabs .emby-tab-button {
+  color: var(--rion-secondary) !important;
+  font-weight: 500 !important;
+  letter-spacing: 0 !important;
+  transition: color 140ms var(--rion-ease);
+}
+
+.headerTabs .emby-tab-button:hover {
+  color: var(--rion-text) !important;
+}
+
+.headerTabs .emby-tab-button-active {
+  color: var(--rion-text) !important;
+}
+
+.headerTabs .emby-tab-button-active::after,
+.emby-tab-button.emby-tab-button-active .emby-button-foreground::after {
+  background-color: var(--rion-accent) !important;
+}
+
+/* Navigation drawer */
+.mainDrawer {
+  background: var(--rion-surface) !important;
+  border-right: 1px solid var(--rion-border);
+  box-shadow: 8px 0 32px rgba(0, 0, 0, 0.45) !important;
+}
+
+.navMenuOption {
+  margin: 2px 8px !important;
+  border-radius: 8px !important;
+  color: var(--rion-secondary) !important;
+  transition: background-color 140ms var(--rion-ease), color 140ms var(--rion-ease);
+}
+
+.navMenuOption:hover {
+  background: rgba(238, 240, 245, 0.06) !important;
+  color: var(--rion-text) !important;
+}
+
+.navMenuOption-selected {
+  background: var(--rion-raised) !important;
+  color: var(--rion-text) !important;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08);
+}
+
+/* Section titles */
+.sectionTitle {
+  font-weight: 500 !important;
+  letter-spacing: -0.01em;
+  color: var(--rion-text) !important;
+}
+
+.sectionTitleTextButton:hover {
+  color: var(--rion-accent) !important;
+}
+
+/* Poster and episode cards */
+.cardScalable,
+.cardImageContainer,
+.cardOverlayContainer,
+.blurhash-canvas,
+.cardPadder,
+.chapterThumbContainer,
+.listItemImage {
+  border-radius: 10px !important;
+}
+
+.cardScalable {
+  overflow: hidden;
+  border: 1px solid rgba(238, 240, 245, 0.07);
+  background-color: var(--rion-surface) !important;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.32);
+  transition: transform 180ms var(--rion-ease), border-color 180ms var(--rion-ease), box-shadow 180ms var(--rion-ease);
+}
+
+.card:hover .cardScalable,
+.card:focus-within .cardScalable {
+  transform: translateY(-2px);
+  border-color: rgba(238, 240, 245, 0.24);
+  box-shadow: 0 10px 26px rgba(0, 0, 0, 0.5);
+}
+
+.cardOverlayContainer {
+  background: rgba(15, 17, 22, 0.42) !important;
+  transition: opacity 160ms var(--rion-ease), background-color 160ms var(--rion-ease);
+}
+
+.visualCardBox,
+.cardBox:not(.visualCardBox) .cardPadder {
+  background-color: transparent !important;
+}
+
+.visualCardBox {
+  background: var(--rion-surface) !important;
+  border: 1px solid var(--rion-border);
+  border-radius: 12px !important;
+  box-shadow: none !important;
+}
+
+.cardText {
+  padding-top: 6px;
+}
+
+.cardText-first,
+.cardText-first > a {
+  color: var(--rion-text) !important;
+  font-weight: 500 !important;
+}
+
+.cardText-secondary,
+.cardText-secondary > a {
+  color: var(--rion-secondary) !important;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Inset rounded playback progress bar */
+.innerCardFooter {
+  background: linear-gradient(to top, rgba(15, 17, 22, 0.88), rgba(15, 17, 22, 0)) !important;
+  padding: 12px 8px 8px !important;
+  border-bottom-left-radius: 10px;
+  border-bottom-right-radius: 10px;
+}
+
+.itemProgressBar {
+  height: 4px !important;
+  border-radius: 999px !important;
+  background: rgba(238, 240, 245, 0.22) !important;
+  overflow: hidden;
+}
+
+.itemProgressBarForeground {
+  background: var(--rion-accent) !important;
+  border-radius: 999px !important;
+}
+
+/* Quiet badges instead of bright blue circles */
+.playedIndicator,
+.countIndicator {
+  background: rgba(15, 17, 22, 0.82) !important;
+  color: var(--rion-text) !important;
+  border: 1px solid rgba(238, 240, 245, 0.16);
+  backdrop-filter: blur(8px);
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.35) !important;
+  font-variant-numeric: tabular-nums;
+}
+
+.playedIndicator {
+  color: var(--rion-accent) !important;
+}
+
+/* Buttons */
+.button-submit,
+.emby-button.button-submit,
+.button-accent {
+  background: var(--rion-text) !important;
+  color: var(--rion-accent-ink) !important;
+  border-radius: 999px !important;
+  font-weight: 500 !important;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.25) !important;
+  transition: background-color 140ms var(--rion-ease), transform 120ms var(--rion-ease);
+}
+
+.button-submit:hover,
+.emby-button.button-submit:hover {
+  background: #ffffff !important;
+}
+
+.raised:not(.button-submit):not(.button-delete) {
+  background: var(--rion-raised) !important;
+  color: var(--rion-text) !important;
+  border: 1px solid var(--rion-border-strong) !important;
+  border-radius: 8px !important;
+  box-shadow: none !important;
+  transition: background-color 140ms var(--rion-ease), border-color 140ms var(--rion-ease);
+}
+
+.raised:not(.button-submit):not(.button-delete):hover {
+  background: #252a36 !important;
+  border-color: rgba(238, 240, 245, 0.24) !important;
+}
+
+.emby-button.block {
+  margin-top: 10px !important;
+}
+
+.paper-icon-button-light:hover,
+.headerButton:hover {
+  background: rgba(238, 240, 245, 0.08) !important;
+  color: var(--rion-text) !important;
+}
+
+/* Detail page layout & metadata */
+.detailRibbon {
+  background: transparent !important;
+}
+
+.itemName,
+.parentName {
+  font-weight: 500 !important;
+  letter-spacing: -0.02em;
+}
+
+.itemMiscInfo,
+.mediaInfoItem {
+  color: var(--rion-secondary) !important;
+  font-variant-numeric: tabular-nums;
+}
+
+.detail-clamp-text,
+.overview {
+  color: #d6dae4 !important;
+  line-height: 1.55 !important;
+  max-width: 68ch;
+}
+
+.detailButton {
+  border-radius: 999px !important;
+  transition: background-color 140ms var(--rion-ease), transform 120ms var(--rion-ease);
+}
+
+.btnPlay.detailButton {
+  background: var(--rion-text) !important;
+  color: var(--rion-accent-ink) !important;
+  padding: 0 20px !important;
+}
+
+.btnPlay.detailButton:hover {
+  background: #ffffff !important;
+}
+
+.btnPlay.detailButton .material-icons {
+  color: var(--rion-accent-ink) !important;
+}
+
+/* Inputs & selects */
+.emby-input,
+.emby-textarea,
+.emby-select-withcolor {
+  background: var(--rion-surface) !important;
+  border: 1px solid var(--rion-border-strong) !important;
+  border-radius: 8px !important;
+  color: var(--rion-text) !important;
+  padding: 8px 12px !important;
+  transition: border-color 140ms var(--rion-ease);
+}
+
+.emby-input:focus,
+.emby-textarea:focus,
+.emby-select-withcolor:focus {
+  border-color: var(--rion-accent) !important;
+  outline: none !important;
+}
+
+.checkboxOutline {
+  border-color: var(--rion-border-strong) !important;
+  border-radius: 4px !important;
+}
+
+.emby-checkbox:checked + span + .checkboxOutline {
+  background-color: var(--rion-accent) !important;
+  border-color: var(--rion-accent) !important;
+  color: var(--rion-accent-ink) !important;
+}
+
+/* Dialogs, popovers, action sheets */
+.dialog,
+.actionSheet,
+.formDialogHeader,
+.formDialogFooter {
+  background: var(--rion-surface) !important;
+  color: var(--rion-text) !important;
+}
+
+.dialog,
+.actionSheet {
+  border: 1px solid var(--rion-border-strong);
+  border-radius: 14px !important;
+  box-shadow: 0 20px 56px rgba(0, 0, 0, 0.6) !important;
+  overflow: hidden;
+}
+
+.actionSheetMenuItem:hover {
+  background: rgba(238, 240, 245, 0.06) !important;
+}
+
+/* Video player OSD */
+.videoOsdBottom {
+  background: linear-gradient(to top, rgba(0, 0, 0, 0.85), rgba(0, 0, 0, 0)) !important;
+  padding-top: 40px !important;
+}
+
+.osdHeader {
+  background: linear-gradient(to bottom, rgba(0, 0, 0, 0.78), rgba(0, 0, 0, 0)) !important;
+}
+
+.mdl-slider-background-lower,
+.sliderBubble {
+  background: var(--rion-accent) !important;
+}
+
+.sliderBubble {
+  color: var(--rion-accent-ink) !important;
+  border-radius: 6px !important;
+  font-variant-numeric: tabular-nums;
+}
+
+.mdl-slider::-webkit-slider-thumb {
+  background: #ffffff !important;
+}
+
+/* Harmonize Jellyfin Enhanced / Seerr controls gently */
+.jellyseerr-filter-btn,
+.jellyseerr-filters-btn,
+.jellyseerr-sort-btn {
+  border-radius: 8px !important;
+  border-color: var(--rion-border-strong) !important;
+}
+
+.jellyseerr-card .cardImageContainer,
+.je-recommendations-tile .cardScalable {
+  border-radius: 10px !important;
+}
+
+/* Focus ring for keyboard users */
+:focus-visible {
+  outline: 2px solid var(--rion-accent) !important;
+  outline-offset: 2px;
+}

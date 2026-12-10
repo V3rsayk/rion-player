@@ -1,3 +1,7 @@
-• Sign in to your Jellyfin server and pick a Bonfire profile.
-• Use the same library and Seerr tabs you have on the web.
-• Find release notes under Help → What’s New.
+### Interface
+- **Rion Cinema Theme** replaces Jellyfin’s default blue chrome with dark obsidian surfaces, rounded posters, inset progress bars, and a translucent header
+- **Clean desktop window** with dark native titlebar, auto-hidden menu bar (`Alt`), and a right-click menu to toggle the theme or switch servers
+
+### What’s New
+- **Redesigned release sheet** shows structured changelog notes on startup whenever a new version is published, with one-click access to downloads
+- Reopen release notes anytime from `Help → What’s New` or by pressing `F1`
