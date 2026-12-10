@@ -1,0 +1,53 @@
+{
+  "name": "rion-player",
+  "version": "1.0.0",
+  "description": "A desktop player for your Jellyfin server.",
+  "author": "Rion Player contributors",
+  "license": "MIT",
+  "private": true,
+  "main": "app/main.cjs",
+  "homepage": "https://github.com/V3rsayk/rion-player",
+  "repository": "github:V3rsayk/rion-player",
+  "scripts": {
+    "start": "electron .",
+    "test": "node --test",
+    "build:windows": "electron-builder --win --x64 --publish never",
+    "build:linux": "electron-builder --linux --x64 --publish never"
+  },
+  "devDependencies": {
+    "electron": "45.7.0",
+    "electron-builder": "26.18.0"
+  },
+  "build": {
+    "appId": "io.github.v3rsayk.rionplayer",
+    "productName": "Rion Player",
+    "artifactName": "Rion-Player-${version}-${os}-${arch}.${ext}",
+    "files": [
+      "app/**",
+      "assets/icon.png",
+      "LICENSE"
+    ],
+    "directories": {
+      "output": "dist"
+    },
+    "win": {
+      "target": "nsis",
+      "icon": "assets/icon.ico"
+    },
+    "linux": {
+      "target": "AppImage",
+      "icon": "assets/icon.png",
+      "category": "AudioVideo",
+      "syncDesktopName": true
+    },
+    "nsis": {
+      "oneClick": false,
+      "perMachine": false,
+      "allowToChangeInstallationDirectory": true
+    },
+    "appImage": {
+      "executableArgs": []
+    }
+  },
+  "desktopName": "rion-player.desktop"
+}

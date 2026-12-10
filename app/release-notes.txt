@@ -1,0 +1,3 @@
+• Sign in to your Jellyfin server and pick a Bonfire profile.
+• Use the same library and Seerr tabs you have on the web.
+• Find release notes under Help → What’s New.
