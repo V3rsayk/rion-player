@@ -21,10 +21,20 @@
           <h1 id="title">Rion Player</h1>
         </div>
       </div>
-      <p class="subtitle" id="subtitle">What changed in this release</p>
+      <p class="subtitle" id="subtitle">Highlights from this release</p>
     </header>
 
     <main class="body" id="notes" aria-label="Release notes"></main>
+
+    <div class="progress-panel" id="progress-panel" hidden>
+      <div class="progress-row">
+        <span id="progress-label">Downloading update</span>
+        <span class="progress-pct" id="progress-pct">0%</span>
+      </div>
+      <div class="progress-track" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="progress-track">
+        <div class="progress-fill" id="progress-fill"></div>
+      </div>
+    </div>
 
     <footer class="footer">
       <button type="button" class="link-btn" id="github-btn">View on GitHub</button>

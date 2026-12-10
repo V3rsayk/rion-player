@@ -1,4 +1,5 @@
 const { app, BrowserWindow, Menu, dialog, ipcMain, nativeTheme, net, session, shell } = require('electron');
+const { autoUpdater } = require('electron-updater');
 const { readFileSync, writeFileSync, renameSync } = require('node:fs');
 const { join } = require('node:path');
 const { pathToFileURL } = require('node:url');
@@ -24,6 +25,15 @@ let newsWindow;
 let activeNews;
 let themeCssKey;
 let checkingNews = false;
+let manualUpdateCheck = false;
+let updateState = null;
+let pendingUpdate = null;
+
+function canAutoUpdate() {
+  if (!app.isPackaged) return false;
+  if (process.platform === 'linux' && !process.env.APPIMAGE) return false;
+  return process.platform === 'win32' || process.platform === 'linux';
+}
 
 function themeEnabled() {
   return settings.theme !== false;
@@ -35,6 +45,26 @@ function saveSettings(changes) {
   writeFileSync(temp, JSON.stringify(next), { mode: 0o600 });
   renameSync(temp, settingsPath);
   settings = next;
+}
+
+function pushUpdateState(state) {
+  updateState = state;
+  if (activeNews && activeNews.online) {
+    activeNews.updateState = state;
+  }
+  if (newsWindow && !newsWindow.isDestroyed()) {
+    newsWindow.webContents.send('news:state', state);
+  }
+}
+
+function normalizeUpdaterNotes(raw) {
+  if (typeof raw === 'string') {
+    return raw.replace(/<[^>]+>/g, '').trim();
+  }
+  if (Array.isArray(raw)) {
+    return raw.map(entry => (entry?.note ? String(entry.note).replace(/<[^>]+>/g, '').trim() : '')).filter(Boolean).join('\n');
+  }
+  return '';
 }
 
 async function syncPlayerTheme(window = player) {
@@ -132,6 +162,7 @@ function showPlayer(page) {
       { label: 'Rion Cinema Theme', type: 'checkbox', checked: themeEnabled(), click: toggleTheme },
       { type: 'separator' },
       { label: 'Change Server…', click: openSetup },
+      { label: 'Check for Updates…', click: () => { void checkForUpdates(true); } },
       { label: 'What’s New', click: () => { void showNews(true); } }
     );
     Menu.buildFromTemplate(items).popup({ window });
@@ -186,7 +217,8 @@ function openNewsWindow(release, manual) {
     version: release.version,
     online: Boolean(release.online),
     manual: Boolean(manual),
-    blocks: parseReleaseNotes(release.notes)
+    blocks: parseReleaseNotes(release.notes),
+    updateState: release.online ? updateState : null
   };
 
   newsWindow = new BrowserWindow({
@@ -211,7 +243,7 @@ function openNewsWindow(release, manual) {
   newsWindow.webContents.on('will-navigate', event => event.preventDefault());
   newsWindow.webContents.setWindowOpenHandler(() => ({ action: 'deny' }));
   newsWindow.on('closed', () => {
-    if (activeNews && !activeNews.manual) {
+    if (activeNews && !activeNews.manual && !activeNews.online) {
       saveSettings({ lastSeen: activeNews.version });
     }
     activeNews = undefined;
@@ -224,6 +256,10 @@ async function showNews(manual) {
   if (checkingNews) return;
   checkingNews = true;
   try {
+    if (pendingUpdate && (manual || settings.lastSeen !== pendingUpdate.version)) {
+      openNewsWindow(pendingUpdate, manual);
+      return;
+    }
     const release = chooseRelease(bundledRelease, await latestRelease(), manual ? undefined : settings.lastSeen);
     const window = connect || player;
     if (!release || !window || window.isDestroyed()) return;
@@ -232,6 +268,88 @@ async function showNews(manual) {
     console.error('Could not show release notes:', error.message);
   } finally {
     checkingNews = false;
+  }
+}
+
+function configureAutoUpdater() {
+  if (!canAutoUpdate()) return;
+
+  autoUpdater.autoDownload = true;
+  autoUpdater.autoInstallOnAppQuit = true;
+  autoUpdater.allowPrerelease = false;
+  autoUpdater.allowDowngrade = false;
+  autoUpdater.logger = null;
+
+  autoUpdater.on('update-available', async info => {
+    manualUpdateCheck = false;
+    const github = await latestRelease();
+    const notes = (github?.tag_name === 'v' + info.version && typeof github.body === 'string' && github.body.trim())
+      ? github.body
+      : normalizeUpdaterNotes(info.releaseNotes);
+    pendingUpdate = { version: info.version, notes, online: true };
+    pushUpdateState({ status: 'downloading', percent: 0 });
+    openNewsWindow(pendingUpdate, true);
+  });
+
+  autoUpdater.on('download-progress', progress => {
+    pushUpdateState({ status: 'downloading', percent: progress.percent || 0 });
+  });
+
+  autoUpdater.on('update-downloaded', info => {
+    if (!pendingUpdate) {
+      pendingUpdate = { version: info.version, notes: normalizeUpdaterNotes(info.releaseNotes), online: true };
+    }
+    pushUpdateState({ status: 'ready', percent: 100 });
+    if (!newsWindow || newsWindow.isDestroyed()) {
+      openNewsWindow(pendingUpdate, true);
+    }
+  });
+
+  autoUpdater.on('update-not-available', () => {
+    if (!manualUpdateCheck) return;
+    manualUpdateCheck = false;
+    const window = connect || player;
+    if (!window || window.isDestroyed()) return;
+    void dialog.showMessageBox(window, {
+      type: 'info',
+      title: 'Rion Player',
+      message: 'Rion Player ' + app.getVersion() + ' is up to date'
+    });
+  });
+
+  autoUpdater.on('error', () => {
+    const wasManual = manualUpdateCheck;
+    manualUpdateCheck = false;
+    if (pendingUpdate) {
+      pushUpdateState({ status: 'error' });
+    } else if (wasManual) {
+      const window = connect || player;
+      if (window && !window.isDestroyed()) {
+        void dialog.showMessageBox(window, {
+          type: 'info',
+          title: 'Update check',
+          message: 'Could not check for updates right now',
+          detail: 'Check your connection or view releases on GitHub.'
+        });
+      }
+    }
+  });
+}
+
+async function checkForUpdates(manual) {
+  if (!canAutoUpdate()) {
+    if (manual) await showNews(true);
+    return;
+  }
+  if (updateState?.status === 'ready' && pendingUpdate) {
+    openNewsWindow(pendingUpdate, true);
+    return;
+  }
+  manualUpdateCheck = Boolean(manual);
+  try {
+    await autoUpdater.checkForUpdates();
+  } catch {
+    manualUpdateCheck = false;
   }
 }
 
@@ -273,6 +391,7 @@ function refreshMenu() {
     {
       label: 'Help',
       submenu: [
+        { label: 'Check for Updates…', click: () => { void checkForUpdates(true); } },
         { label: 'What’s New', accelerator: 'F1', click: () => { void showNews(true); } }
       ]
     }
@@ -309,12 +428,17 @@ ipcMain.handle('setup:connect', async (event, value) => {
 ipcMain.handle('news:data', event => isNewsRequest(event) && activeNews ? {
   version: activeNews.version,
   online: activeNews.online,
-  blocks: activeNews.blocks
+  blocks: activeNews.blocks,
+  updateState: activeNews.updateState || null
 } : null);
 
 ipcMain.handle('news:action', async (event, kind) => {
   if (!isNewsRequest(event) || !activeNews) return;
   const { version } = activeNews;
+  if (kind === 'install' && updateState?.status === 'ready') {
+    autoUpdater.quitAndInstall(false, true);
+    return;
+  }
   if (kind === 'open') {
     await shell.openExternal(repo + '/releases/tag/v' + version);
   }
@@ -348,12 +472,15 @@ if (app.commandLine.hasSwitch('no-sandbox')) {
       if (error.code !== 'ENOENT') console.error('Could not read the app settings:', error.message);
     }
 
+    configureAutoUpdater();
     refreshMenu();
 
     const server = serverOrigin(settings.page);
     if (server) showPlayer(server + '/web/index.html');
     else openSetup();
+
     void showNews(false);
+    void checkForUpdates(false);
   });
   app.on('window-all-closed', () => app.quit());
 }

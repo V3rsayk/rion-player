@@ -24,9 +24,11 @@ The Windows installer is unsigned, so Windows may show a SmartScreen prompt. You
 
 Choose **Server → Change Server** (press `Alt` or right-click anywhere) to switch servers, or toggle **View → Rion Cinema Theme** between the obsidian desktop theme and default Jellyfin.
 
-## What’s new
+## Updates and What’s new
 
-Rion Player opens a release sheet on launch once per version and whenever a newer GitHub release is published. Reopen it any time from **Help → What’s New** or by pressing `F1`. Published updates link directly to their download page, and installed versions keep their notes offline.
+From **v1.2.0** onward, Rion Player checks GitHub releases automatically on launch. When a newer release is available, it opens the **What’s New** sheet, downloads the update in the background (Windows installer and Linux AppImage), and installs it when you click **Restart and install** or close the app.
+
+You can check manually from **Help → Check for Updates…** or reopen release notes anytime with **Help → What’s New** (`F1`).
 
 ## Build from source
 

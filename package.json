@@ -1,6 +1,6 @@
 {
   "name": "rion-player",
-  "version": "1.1.0",
+  "version": "1.2.0",
   "description": "A desktop player for your Jellyfin server.",
   "author": "Rion Player contributors",
   "license": "MIT",
@@ -47,7 +47,17 @@
     },
     "appImage": {
       "executableArgs": []
-    }
+    },
+    "publish": [
+      {
+        "provider": "github",
+        "owner": "V3rsayk",
+        "repo": "rion-player"
+      }
+    ]
   },
-  "desktopName": "rion-player.desktop"
+  "desktopName": "rion-player.desktop",
+  "dependencies": {
+    "electron-updater": "^6.8.11"
+  }
 }

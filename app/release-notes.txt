@@ -1,7 +1,4 @@
-### Interface
-- **Rion Cinema Theme** replaces Jellyfin’s default blue chrome with dark obsidian surfaces, rounded posters, inset progress bars, and a translucent header
-- **Clean desktop window** with dark native titlebar, auto-hidden menu bar (`Alt`), and a right-click menu to toggle the theme or switch servers
-
-### What’s New
-- **Redesigned release sheet** shows structured changelog notes on startup whenever a new version is published, with one-click access to downloads
-- Reopen release notes anytime from `Help → What’s New` or by pressing `F1`
+### Automatic Updates
+- **Self-updating app** checks GitHub releases on launch, downloads new Windows and Linux AppImage updates in the background, and installs automatically when you restart or quit
+- **Live download progress** appears directly inside the What’s New sheet with a one-click **Restart and install** button once verified
+- Trigger an update check anytime from `Help → Check for Updates…` or the right-click menu
