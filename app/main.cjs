@@ -29,6 +29,7 @@ let checkingNews = false;
 let manualUpdateCheck = false;
 let updaterState = null;
 let isInstallingUpdate = false;
+let pendingReloadWindow = null;
 
 function canAutoUpdate() {
   if (!app.isPackaged) return false;
@@ -220,7 +221,7 @@ function showPlayer(page) {
       items.push({ role: 'copy' }, { type: 'separator' });
     }
     items.push(
-      { label: 'Reload', click: () => window.webContents.reload() },
+      { label: 'Reload & Check for Updates', click: () => { void reloadOrUpdate(window); } },
       { label: 'Rion Cinema Theme', type: 'checkbox', checked: themeEnabled(), click: toggleTheme },
       { type: 'separator' },
       { label: 'Change Server…', click: openSetup },
@@ -319,6 +320,12 @@ async function showNews(manual) {
   }
 }
 
+function flushPendingReload() {
+  const window = pendingReloadWindow;
+  pendingReloadWindow = null;
+  if (window && !window.isDestroyed()) window.webContents.reloadIgnoringCache();
+}
+
 function configureAutoUpdater() {
   if (!canAutoUpdate()) return;
 
@@ -330,6 +337,7 @@ function configureAutoUpdater() {
 
   autoUpdater.on('update-available', info => {
     manualUpdateCheck = false;
+    pendingReloadWindow = null;
     isInstallingUpdate = false;
     if (newsWindow && !newsWindow.isDestroyed()) newsWindow.close();
     if (player && !player.isDestroyed() && player.isVisible()) {
@@ -381,6 +389,7 @@ function configureAutoUpdater() {
   });
 
   autoUpdater.on('update-not-available', () => {
+    flushPendingReload();
     if (!manualUpdateCheck) return;
     manualUpdateCheck = false;
     const window = connect || player;
@@ -402,6 +411,7 @@ function configureAutoUpdater() {
       player.show();
       player.focus();
     }
+    flushPendingReload();
     if (wasManual) {
       const window = connect || player;
       if (window && !window.isDestroyed()) {
@@ -414,6 +424,25 @@ function configureAutoUpdater() {
       }
     }
   });
+}
+
+async function reloadOrUpdate(window = player) {
+  if (!window || window.isDestroyed()) return;
+  if (!canAutoUpdate()) {
+    window.webContents.reloadIgnoringCache();
+    return;
+  }
+  if (updaterWindow && !updaterWindow.isDestroyed()) {
+    updaterWindow.focus();
+    return;
+  }
+  pendingReloadWindow = window;
+  manualUpdateCheck = false;
+  try {
+    await autoUpdater.checkForUpdates();
+  } catch {
+    flushPendingReload();
+  }
 }
 
 async function checkForUpdates(manual) {
@@ -463,7 +492,7 @@ function refreshMenu() {
       submenu: [
         { label: 'Rion Cinema Theme', type: 'checkbox', checked: themeEnabled(), click: toggleTheme },
         { type: 'separator' },
-        { role: 'reload' },
+        { label: 'Reload & Check for Updates', accelerator: 'CmdOrCtrl+R', click: () => { void reloadOrUpdate(); } },
         { role: 'forceReload' },
         { type: 'separator' },
         { role: 'resetZoom' },

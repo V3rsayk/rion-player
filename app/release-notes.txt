@@ -1,3 +1,3 @@
-### Video Player Fix
-- **Fixed top bar covering video playback** in both windowed and fullscreen modes so 16:9 videos render cleanly edge-to-edge and any letterbox bars stay centered
-- **Cleaner video overlay header** uses a soft transparent fade instead of a solid bar or top border line
+### Reload & Instant Updates
+- **`Ctrl+R` checks for app updates first** — if a newer version of Rion Player is available, it opens the updater window, installs silently, and reopens automatically
+- **Fresh cache-free reload** when Rion Player is already up to date, so server-side web improvements load right away
