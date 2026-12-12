@@ -1,3 +1,4 @@
-### Reload & Instant Updates
-- **`Ctrl+R` checks for app updates first** — if a newer version of Rion Player is available, it opens the updater window, installs silently, and reopens automatically
-- **Fresh cache-free reload** when Rion Player is already up to date, so server-side web improvements load right away
+### Faster, Reliable Reopening & Loading Bar
+- **Reliable automatic relaunch after updates** releases Chromium process locks before installing and prevents silent quit-without-relaunch races
+- **Visible install progress** shows a compact one-click progress indicator (with zero setup wizard or prompts) while Windows swaps the new version in
+- **Obsidian startup loading splash** appears right away when Rion Player opens (and seamlessly morphs into the updater if a new version is found) so you never stare at a blank screen while your server loads

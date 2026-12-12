@@ -124,6 +124,11 @@ html, body {
   color: var(--muted);
 }
 
+.arrow[hidden],
+.next-version:empty {
+  display: none;
+}
+
 .next-version {
   color: var(--accent);
   font-weight: 500;

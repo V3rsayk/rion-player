@@ -17,6 +17,26 @@ function formatMegabytes(bytes) {
 
 function render(state) {
   if (!state) return;
+  const versionPill = document.getElementById('version-pill');
+  const arrow = versionPill.querySelector('.arrow');
+  const footnote = document.querySelector('.footnote');
+
+  if (state.status === 'starting') {
+    currentVersionEl.textContent = state.currentVersion ? 'v' + state.currentVersion : '';
+    nextVersionEl.textContent = '';
+    arrow.hidden = true;
+    headingEl.textContent = 'Opening Rion Player';
+    statusText.textContent = state.updated ? 'Update complete' : 'Connecting to server';
+    metricsText.textContent = '';
+    footnote.textContent = state.updated ? 'Starting the new version' : 'Loading your library';
+    emblem.classList.add('is-installing');
+    progressEl.classList.add('is-installing');
+    progressTrack.setAttribute('aria-valuenow', '100');
+    return;
+  }
+
+  arrow.hidden = false;
+  footnote.textContent = 'Rion Player will reopen automatically';
   if (state.currentVersion) currentVersionEl.textContent = 'v' + state.currentVersion;
   if (state.nextVersion) nextVersionEl.textContent = 'v' + state.nextVersion;
 

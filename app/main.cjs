@@ -28,8 +28,10 @@ let themeCssKey;
 let checkingNews = false;
 let manualUpdateCheck = false;
 let updaterState = null;
+let isUpdating = false;
 let isInstallingUpdate = false;
 let pendingReloadWindow = null;
+const launchedAfterUpdate = process.argv.includes('--updated');
 
 function canAutoUpdate() {
   if (!app.isPackaged) return false;
@@ -152,6 +154,15 @@ function showPlayer(page) {
   const primaryWorkArea = screen.getPrimaryDisplay().workArea;
   const bounds = resolveWindowBounds(settings.windowBounds, displays, primaryWorkArea);
 
+  if (!isUpdating) {
+    pushUpdaterState({
+      status: 'starting',
+      currentVersion: app.getVersion(),
+      updated: launchedAfterUpdate
+    });
+    openUpdaterWindow();
+  }
+
   const windowOptions = {
     title: 'Rion Player',
     icon: iconPath,
@@ -159,6 +170,7 @@ function showPlayer(page) {
     height: bounds.height,
     minWidth: MIN_WINDOW.width,
     minHeight: MIN_WINDOW.height,
+    show: false,
     autoHideMenuBar: true,
     backgroundColor: '#0f1116',
     webPreferences: {
@@ -173,13 +185,13 @@ function showPlayer(page) {
   }
 
   const window = new BrowserWindow(windowOptions);
-  if (bounds.maximized) window.maximize();
   player = window;
   themeCssKey = undefined;
+  let revealed = false;
 
   let saveBoundsTimer;
   function persistWindowBounds() {
-    if (window.isDestroyed()) return;
+    if (window.isDestroyed() || !revealed) return;
     const normal = window.getNormalBounds();
     saveSettings({
       windowBounds: {
@@ -195,12 +207,27 @@ function showPlayer(page) {
     clearTimeout(saveBoundsTimer);
     saveBoundsTimer = setTimeout(persistWindowBounds, 250);
   }
+  function revealPlayer() {
+    if (revealed || player !== window || window.isDestroyed() || isUpdating) return;
+    revealed = true;
+    clearTimeout(revealTimer);
+    if (bounds.maximized) window.maximize();
+    else window.show();
+    window.focus();
+    if (updaterWindow && !updaterWindow.isDestroyed() && updaterState?.status === 'starting') {
+      updaterWindow.close();
+    }
+    void showNews(false);
+  }
+  const revealTimer = setTimeout(revealPlayer, 6000);
+
   window.on('move', schedulePersistBounds);
   window.on('resize', schedulePersistBounds);
   window.on('maximize', schedulePersistBounds);
   window.on('unmaximize', schedulePersistBounds);
   window.on('close', () => {
     clearTimeout(saveBoundsTimer);
+    clearTimeout(revealTimer);
     persistWindowBounds();
   });
   const origin = new URL(page).origin;
@@ -212,6 +239,11 @@ function showPlayer(page) {
   window.webContents.on('will-redirect', keepOnServer);
   window.webContents.on('dom-ready', () => {
     if (player === window) void syncPlayerTheme(window);
+  });
+  window.webContents.once('did-finish-load', async () => {
+    if (player !== window || window.isDestroyed()) return;
+    await syncPlayerTheme(window);
+    revealPlayer();
   });
   window.webContents.on('context-menu', (_event, params) => {
     const items = [];
@@ -236,6 +268,7 @@ function showPlayer(page) {
   });
   window.on('closed', () => {
     clearTimeout(saveBoundsTimer);
+    clearTimeout(revealTimer);
     if (player === window) {
       player = undefined;
       themeCssKey = undefined;
@@ -244,6 +277,7 @@ function showPlayer(page) {
 
   void window.loadURL(page).catch(async () => {
     if (player !== window || window.isDestroyed()) return;
+    revealPlayer();
     const { response } = await dialog.showMessageBox(window, {
       type: 'error',
       message: 'Could not open Jellyfin',
@@ -304,7 +338,7 @@ function openNewsWindow(release, manual) {
 }
 
 async function showNews(manual) {
-  if (checkingNews || updaterWindow) return;
+  if (checkingNews || isUpdating) return;
   checkingNews = true;
   try {
     const release = manual
@@ -330,7 +364,7 @@ function configureAutoUpdater() {
   if (!canAutoUpdate()) return;
 
   autoUpdater.autoDownload = true;
-  autoUpdater.autoInstallOnAppQuit = true;
+  autoUpdater.autoInstallOnAppQuit = false;
   autoUpdater.allowPrerelease = false;
   autoUpdater.allowDowngrade = false;
   autoUpdater.logger = null;
@@ -338,6 +372,7 @@ function configureAutoUpdater() {
   autoUpdater.on('update-available', info => {
     manualUpdateCheck = false;
     pendingReloadWindow = null;
+    isUpdating = true;
     isInstallingUpdate = false;
     if (newsWindow && !newsWindow.isDestroyed()) newsWindow.close();
     if (player && !player.isDestroyed() && player.isVisible()) {
@@ -384,8 +419,14 @@ function configureAutoUpdater() {
     openUpdaterWindow();
     setTimeout(() => {
       isInstallingUpdate = true;
-      autoUpdater.quitAndInstall(true, true);
-    }, 450);
+      // Release Chromium renderer/GPU locks before NSIS swaps the app files.
+      if (newsWindow && !newsWindow.isDestroyed()) newsWindow.destroy();
+      if (connect && !connect.isDestroyed()) connect.destroy();
+      if (player && !player.isDestroyed()) player.destroy();
+      // One-click NSIS shows a compact install progress bar (no wizard) and reliably relaunches.
+      const silent = process.platform !== 'win32';
+      autoUpdater.quitAndInstall(silent, true);
+    }, 300);
   });
 
   autoUpdater.on('update-not-available', () => {
@@ -404,6 +445,7 @@ function configureAutoUpdater() {
   autoUpdater.on('error', () => {
     const wasManual = manualUpdateCheck;
     manualUpdateCheck = false;
+    isUpdating = false;
     isInstallingUpdate = false;
     updaterState = null;
     if (updaterWindow && !updaterWindow.isDestroyed()) updaterWindow.close();
@@ -432,8 +474,8 @@ async function reloadOrUpdate(window = player) {
     window.webContents.reloadIgnoringCache();
     return;
   }
-  if (updaterWindow && !updaterWindow.isDestroyed()) {
-    updaterWindow.focus();
+  if (isUpdating) {
+    if (updaterWindow && !updaterWindow.isDestroyed()) updaterWindow.focus();
     return;
   }
   pendingReloadWindow = window;
@@ -450,8 +492,8 @@ async function checkForUpdates(manual) {
     if (manual) await showNews(true);
     return;
   }
-  if (updaterWindow && !updaterWindow.isDestroyed()) {
-    updaterWindow.focus();
+  if (isUpdating) {
+    if (updaterWindow && !updaterWindow.isDestroyed()) updaterWindow.focus();
     return;
   }
   manualUpdateCheck = Boolean(manual);
@@ -589,9 +631,11 @@ if (app.commandLine.hasSwitch('no-sandbox')) {
 
     const server = serverOrigin(settings.page);
     if (server) showPlayer(server + '/web/index.html');
-    else openSetup();
+    else {
+      openSetup();
+      void showNews(false);
+    }
 
-    void showNews(false);
     void checkForUpdates(false);
   });
   app.on('window-all-closed', () => app.quit());
