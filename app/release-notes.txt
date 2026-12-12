@@ -1,7 +1,10 @@
-### Navigation & Discovery
-- **Labeled Discover and Requests buttons** in the top bar make Seerr recommendations for new movies and series easy to spot right away
-- **Removed Play All / Shuffle** split button from Movies and Shows library pages
+### Consistent Series & Episode View
+- **Unified Episodes list on every TV view** keeps episode selection clean and consistent whether you open a show from the library, a season, or Continue Watching
+- **Instant season switching** with obsidian season tabs right above the episode list, automatically selecting the season you are currently watching
+- **Rich episode cards** with 16:9 stills, summaries, runtimes, watched checkmarks, resume progress bars, one-click playback, and a quick audio/subtitles shortcut
+- **Canonical Season navigation** opens season links straight on the series view with that season selected and removes duplicate season rows
 
-### Cinema Theme Polish
-- **Full Jellyfin 12 / MUI obsidian theme** replaces bright cyan accents, empty library tiles, and profile bubbles with dark obsidian surfaces, subtle hairlines, and frosted glass navigation
-- **Cleaner recommendation posters** move the Movie and Series badges neatly under each title instead of covering the poster art
+### Cinema Theme & Navigation Polish
+- **Matching Episodes button** next to Play in the header action bar for instant jumping to the episode list
+- **Restored compact Discover and Requests pills** in the top navigation bar without label overrides
+- **Refined obsidian styling** across season tabs, episode rows, and the active episode highlight

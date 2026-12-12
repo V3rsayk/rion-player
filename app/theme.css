@@ -188,12 +188,14 @@ body,
   color: var(--rion-accent) !important;
 }
 
+html[data-srion-effects] #je-native-tab-link-recommendations[title]::after,
 #je-native-tab-link-recommendations::after {
-  content: "Discover";
+  content: "Discover" !important;
 }
 
+html[data-srion-effects] #je-native-tab-link-requests[title]::after,
 #je-native-tab-link-requests::after {
-  content: "Requests";
+  content: "Requests" !important;
 }
 
 /* Harmonize Bonfire profile bubble & default user avatar (no neon cyan) */
@@ -713,6 +715,60 @@ body,
 .jellyseerr-sort-btn {
   border-radius: 8px !important;
   border-color: var(--rion-border-strong) !important;
+}
+
+/* Unified Series & Episode selector in Cinema Theme */
+.mainDetailButtons .srion-episodes {
+  border-radius: 999px !important;
+  height: 40px;
+  min-height: 40px;
+  padding: 0 18px !important;
+  background: rgba(28, 32, 42, 0.72) !important;
+  border: 1px solid var(--rion-border-strong) !important;
+  color: var(--rion-text) !important;
+  backdrop-filter: blur(12px);
+}
+
+.mainDetailButtons .srion-episodes:hover,
+.mainDetailButtons .srion-episodes:focus-visible {
+  background: rgba(37, 42, 54, 0.9) !important;
+  border-color: rgba(238, 240, 245, 0.28) !important;
+}
+
+.srion-episode-list {
+  margin-top: 12px;
+}
+
+.srion-season-tab {
+  background: var(--rion-surface) !important;
+  border-color: var(--rion-border-strong) !important;
+  color: var(--rion-secondary) !important;
+}
+
+.srion-season-tab:hover {
+  background: var(--rion-hover) !important;
+  color: var(--rion-text) !important;
+}
+
+.srion-season-tab[aria-selected="true"] {
+  background: rgba(180, 215, 237, 0.14) !important;
+  border-color: rgba(180, 215, 237, 0.42) !important;
+  color: var(--rion-text) !important;
+}
+
+.srion-episode-row {
+  background: var(--rion-surface) !important;
+  border-color: var(--rion-border) !important;
+}
+
+.srion-episode-row:hover {
+  background: var(--rion-raised) !important;
+  border-color: var(--rion-border-strong) !important;
+}
+
+.srion-episode-row.is-current {
+  background: var(--rion-raised) !important;
+  border-color: rgba(180, 215, 237, 0.48) !important;
 }
 
 /* Focus ring for keyboard users */
