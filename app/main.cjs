@@ -1,6 +1,8 @@
 const { app, BrowserWindow, Menu, dialog, ipcMain, nativeTheme, net, screen, session, shell } = require('electron');
 const { autoUpdater } = require('electron-updater');
-const { readFileSync, writeFileSync, renameSync } = require('node:fs');
+const { spawn } = require('node:child_process');
+const { existsSync, mkdirSync, readFileSync, renameSync, rmSync, statSync, writeFileSync } = require('node:fs');
+const { tmpdir } = require('node:os');
 const { join } = require('node:path');
 const { pathToFileURL } = require('node:url');
 const { serverOrigin, chooseRelease, resolveWindowBounds, MIN_WINDOW } = require('./config.cjs');
@@ -11,6 +13,11 @@ const iconPath = join(__dirname, '..', 'assets', 'icon.png');
 const setupPath = join(__dirname, 'connect.html');
 const newsPath = join(__dirname, 'whats-new.html');
 const updaterPath = join(__dirname, 'updater.html');
+const installSplashScriptPath = join(__dirname, 'install-splash.ps1');
+const splashDir = join(tmpdir(), 'rion-player-install-splash');
+const splashReadyFile = join(splashDir, 'ready');
+const splashStateFile = join(splashDir, 'state');
+const splashDoneFile = join(splashDir, 'done');
 const themeCss = readFileSync(join(__dirname, 'theme.css'), 'utf8');
 const bundledRelease = {
   version: app.getVersion(),
@@ -55,6 +62,65 @@ function pushUpdaterState(state) {
   updaterState = state;
   if (updaterWindow && !updaterWindow.isDestroyed()) {
     updaterWindow.webContents.send('updater:state', state);
+  }
+}
+
+function hasActiveNativeSplash() {
+  if (process.platform !== 'win32') return false;
+  try {
+    if (!existsSync(splashReadyFile) || existsSync(splashDoneFile)) return false;
+    return (Date.now() - statSync(splashReadyFile).mtimeMs) < 120000;
+  } catch {
+    return false;
+  }
+}
+
+function signalNativeSplash(mode) {
+  if (process.platform !== 'win32') return;
+  try {
+    if (mode === 'opening' && hasActiveNativeSplash()) {
+      writeFileSync(splashStateFile, 'opening', 'utf8');
+    } else if (mode === 'done') {
+      if (existsSync(splashDir)) writeFileSync(splashDoneFile, '1', 'utf8');
+      rmSync(splashReadyFile, { force: true });
+    }
+  } catch {
+    // Ignore transient temp cleanup issues.
+  }
+}
+
+async function launchNativeInstallSplash(currentVersion, nextVersion) {
+  if (process.platform !== 'win32') return false;
+  try {
+    mkdirSync(splashDir, { recursive: true });
+    rmSync(splashReadyFile, { force: true });
+    rmSync(splashStateFile, { force: true });
+    rmSync(splashDoneFile, { force: true });
+
+    const tempScript = join(splashDir, 'splash.ps1');
+    const tempIcon = join(splashDir, 'icon.png');
+    writeFileSync(tempScript, readFileSync(installSplashScriptPath));
+    writeFileSync(tempIcon, readFileSync(iconPath));
+
+    const child = spawn('powershell.exe', [
+      '-NoProfile', '-NonInteractive', '-WindowStyle', 'Hidden',
+      '-ExecutionPolicy', 'Bypass', '-STA',
+      '-File', tempScript,
+      '-StateDir', splashDir,
+      '-CurrentVersion', currentVersion || '',
+      '-NextVersion', nextVersion || '',
+      '-IconPath', tempIcon
+    ], { detached: true, stdio: 'ignore', windowsHide: true });
+    child.unref();
+
+    const deadline = Date.now() + 2500;
+    while (Date.now() < deadline) {
+      if (existsSync(splashReadyFile)) return true;
+      await new Promise(resolve => setTimeout(resolve, 40));
+    }
+    return existsSync(splashReadyFile);
+  } catch {
+    return false;
   }
 }
 
@@ -155,12 +221,16 @@ function showPlayer(page) {
   const bounds = resolveWindowBounds(settings.windowBounds, displays, primaryWorkArea);
 
   if (!isUpdating) {
-    pushUpdaterState({
-      status: 'starting',
-      currentVersion: app.getVersion(),
-      updated: launchedAfterUpdate
-    });
-    openUpdaterWindow();
+    if (hasActiveNativeSplash()) {
+      signalNativeSplash('opening');
+    } else {
+      pushUpdaterState({
+        status: 'starting',
+        currentVersion: app.getVersion(),
+        updated: launchedAfterUpdate
+      });
+      openUpdaterWindow();
+    }
   }
 
   const windowOptions = {
@@ -214,6 +284,7 @@ function showPlayer(page) {
     if (bounds.maximized) window.maximize();
     else window.show();
     window.focus();
+    signalNativeSplash('done');
     if (updaterWindow && !updaterWindow.isDestroyed() && updaterState?.status === 'starting') {
       updaterWindow.close();
     }
@@ -409,24 +480,25 @@ function configureAutoUpdater() {
     });
   });
 
-  autoUpdater.on('update-downloaded', info => {
+  autoUpdater.on('update-downloaded', async info => {
+    const nextVersion = info.version || updaterState?.nextVersion || '';
     pushUpdaterState({
       ...(updaterState || { currentVersion: app.getVersion() }),
-      nextVersion: info.version || updaterState?.nextVersion,
+      nextVersion,
       status: 'installing',
       percent: 100
     });
     openUpdaterWindow();
-    setTimeout(() => {
-      isInstallingUpdate = true;
-      // Release Chromium renderer/GPU locks before NSIS swaps the app files.
-      if (newsWindow && !newsWindow.isDestroyed()) newsWindow.destroy();
-      if (connect && !connect.isDestroyed()) connect.destroy();
-      if (player && !player.isDestroyed()) player.destroy();
-      // One-click NSIS shows a compact install progress bar (no wizard) and reliably relaunches.
-      const silent = process.platform !== 'win32';
-      autoUpdater.quitAndInstall(silent, true);
-    }, 300);
+    const splashShown = await launchNativeInstallSplash(app.getVersion(), nextVersion);
+    isInstallingUpdate = true;
+    // Release Chromium renderer/GPU locks before NSIS swaps the app files.
+    if (newsWindow && !newsWindow.isDestroyed()) newsWindow.destroy();
+    if (connect && !connect.isDestroyed()) connect.destroy();
+    if (player && !player.isDestroyed()) player.destroy();
+    if (updaterWindow && !updaterWindow.isDestroyed()) updaterWindow.destroy();
+    // Stay completely silent when our native obsidian splash is already on screen.
+    const silent = process.platform !== 'win32' || splashShown;
+    autoUpdater.quitAndInstall(silent, true);
   });
 
   autoUpdater.on('update-not-available', () => {
@@ -632,6 +704,7 @@ if (app.commandLine.hasSwitch('no-sandbox')) {
     const server = serverOrigin(settings.page);
     if (server) showPlayer(server + '/web/index.html');
     else {
+      signalNativeSplash('done');
       openSetup();
       void showNews(false);
     }

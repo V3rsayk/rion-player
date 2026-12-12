@@ -1,4 +1,3 @@
-### Faster, Reliable Reopening & Loading Bar
-- **Reliable automatic relaunch after updates** releases Chromium process locks before installing and prevents silent quit-without-relaunch races
-- **Visible install progress** shows a compact one-click progress indicator (with zero setup wizard or prompts) while Windows swaps the new version in
-- **Obsidian startup loading splash** appears right away when Rion Player opens (and seamlessly morphs into the updater if a new version is found) so you never stare at a blank screen while your server loads
+### Continuous Zero-Gap Updating Window
+- **Always-visible dark obsidian loading card** stays on screen continuously from download through installation and reopening, with zero blank gap between windows
+- **Completely silent background install** with no Windows installer popups — the card smoothly transitions from **Installing update** to **Opening Rion Player** and disappears only once the app is ready

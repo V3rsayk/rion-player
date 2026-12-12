@@ -1,6 +1,6 @@
 {
   "name": "rion-player",
-  "version": "1.6.3",
+  "version": "1.6.4",
   "description": "A desktop player for your Jellyfin server.",
   "author": "Rion Player contributors",
   "license": "MIT",
