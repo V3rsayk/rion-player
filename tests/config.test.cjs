@@ -1,6 +1,6 @@
 ﻿const test = require('node:test');
 const assert = require('node:assert/strict');
-const { serverOrigin, chooseRelease } = require('../app/config.cjs');
+const { serverOrigin, chooseRelease, resolveWindowBounds } = require('../app/config.cjs');
 
 const bundled = { version: '1.0.0', notes: 'First release' };
 
@@ -33,5 +33,27 @@ test('falls back to the installed release notes when GitHub is unavailable or ol
   assert.deepEqual(chooseRelease(bundled, { tag_name: 'v0.9.9', body: 'Old' }), { ...bundled, online: false });
   assert.deepEqual(chooseRelease(bundled, { tag_name: 'v1.0.0', body: 'Same' }), { ...bundled, online: false });
   assert.equal(chooseRelease(bundled, null, '1.0.0'), null);
+});
+
+test('uses a larger default window clamped to the primary work area when no state is saved', () => {
+  const hd = { x: 0, y: 0, width: 1920, height: 1040 };
+  const small = { x: 0, y: 0, width: 1366, height: 728 };
+  assert.deepEqual(resolveWindowBounds(null, [hd], hd), { width: 1440, height: 900, maximized: false });
+  assert.deepEqual(resolveWindowBounds(undefined, [small], small), { width: 1366, height: 728, maximized: false });
+  assert.deepEqual(resolveWindowBounds({ width: 200, height: 100 }, [hd], hd), { width: 1440, height: 900, maximized: false });
+});
+
+test('restores saved position, size, and maximized state when visible on a connected display', () => {
+  const primary = { x: 0, y: 0, width: 1920, height: 1040 };
+  const secondary = { x: 1920, y: 0, width: 1920, height: 1040 };
+  assert.deepEqual(
+    resolveWindowBounds({ x: 2040, y: 80, width: 1500, height: 920, maximized: true }, [primary, secondary], primary),
+    { x: 2040, y: 80, width: 1500, height: 920, maximized: true }
+  );
+  // If the secondary monitor was unplugged, fall back cleanly to the primary display while keeping size & maximized state.
+  assert.deepEqual(
+    resolveWindowBounds({ x: 2040, y: 80, width: 1500, height: 920, maximized: true }, [primary], primary),
+    { width: 1500, height: 920, maximized: true }
+  );
 });
 

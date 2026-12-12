@@ -1,9 +1,9 @@
-const { app, BrowserWindow, Menu, dialog, ipcMain, nativeTheme, net, session, shell } = require('electron');
+const { app, BrowserWindow, Menu, dialog, ipcMain, nativeTheme, net, screen, session, shell } = require('electron');
 const { autoUpdater } = require('electron-updater');
 const { readFileSync, writeFileSync, renameSync } = require('node:fs');
 const { join } = require('node:path');
 const { pathToFileURL } = require('node:url');
-const { serverOrigin, chooseRelease } = require('./config.cjs');
+const { serverOrigin, chooseRelease, resolveWindowBounds, MIN_WINDOW } = require('./config.cjs');
 const { parseReleaseNotes } = require('./notes.cjs');
 
 const repo = 'https://github.com/V3rsayk/rion-player';
@@ -123,13 +123,17 @@ function openSetup() {
 function showPlayer(page) {
   if (player) player.close();
 
-  const window = new BrowserWindow({
+  const displays = screen.getAllDisplays().map(display => display.workArea);
+  const primaryWorkArea = screen.getPrimaryDisplay().workArea;
+  const bounds = resolveWindowBounds(settings.windowBounds, displays, primaryWorkArea);
+
+  const windowOptions = {
     title: 'Rion Player',
     icon: iconPath,
-    width: 1280,
-    height: 820,
-    minWidth: 620,
-    minHeight: 460,
+    width: bounds.width,
+    height: bounds.height,
+    minWidth: MIN_WINDOW.width,
+    minHeight: MIN_WINDOW.height,
     autoHideMenuBar: true,
     backgroundColor: '#0f1116',
     webPreferences: {
@@ -137,9 +141,43 @@ function showPlayer(page) {
       sandbox: true,
       nodeIntegration: false
     }
-  });
+  };
+  if (bounds.x !== undefined && bounds.y !== undefined) {
+    windowOptions.x = bounds.x;
+    windowOptions.y = bounds.y;
+  }
+
+  const window = new BrowserWindow(windowOptions);
+  if (bounds.maximized) window.maximize();
   player = window;
   themeCssKey = undefined;
+
+  let saveBoundsTimer;
+  function persistWindowBounds() {
+    if (window.isDestroyed()) return;
+    const normal = window.getNormalBounds();
+    saveSettings({
+      windowBounds: {
+        x: normal.x,
+        y: normal.y,
+        width: normal.width,
+        height: normal.height,
+        maximized: window.isMaximized()
+      }
+    });
+  }
+  function schedulePersistBounds() {
+    clearTimeout(saveBoundsTimer);
+    saveBoundsTimer = setTimeout(persistWindowBounds, 250);
+  }
+  window.on('move', schedulePersistBounds);
+  window.on('resize', schedulePersistBounds);
+  window.on('maximize', schedulePersistBounds);
+  window.on('unmaximize', schedulePersistBounds);
+  window.on('close', () => {
+    clearTimeout(saveBoundsTimer);
+    persistWindowBounds();
+  });
   const origin = new URL(page).origin;
   function keepOnServer(event, url) {
     if (URL.canParse(url) && new URL(url).origin === origin) return;
@@ -172,6 +210,7 @@ function showPlayer(page) {
     return { action: 'deny' };
   });
   window.on('closed', () => {
+    clearTimeout(saveBoundsTimer);
     if (player === window) {
       player = undefined;
       themeCssKey = undefined;
