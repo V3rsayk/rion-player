@@ -34,10 +34,15 @@
 /* Base surfaces and typography */
 html,
 body,
+.backgroundContainer:not(.backgroundContainer-transparent):not(.withBackdrop) {
+  background-color: var(--rion-bg) !important;
+}
+
+html,
+body,
 .skinBody,
 .backgroundContainer,
 .mainAnimatedPages {
-  background-color: var(--rion-bg) !important;
   color: var(--rion-text);
   font-family: "Segoe UI Variable", "Segoe UI", system-ui, -apple-system, sans-serif !important;
   -webkit-font-smoothing: antialiased;
@@ -78,9 +83,9 @@ body,
 /* ==========================================================================
    Top Navigation Bar (MUI AppBar + Legacy Header)
    ========================================================================== */
-.MuiAppBar-root,
-.skinHeader,
-.skinHeader-withBackground {
+.MuiAppBar-root:not(.MuiAppBar-colorTransparent),
+.skinHeader:not(.osdHeader),
+.skinHeader-withBackground:not(.osdHeader) {
   background: rgba(15, 17, 22, 0.82) !important;
   backdrop-filter: blur(20px) saturate(140%);
   -webkit-backdrop-filter: blur(20px) saturate(140%);
@@ -660,8 +665,12 @@ html[data-srion-effects] #je-native-tab-link-requests[title]::after,
   padding-top: 44px !important;
 }
 
+.skinHeader.osdHeader,
 .osdHeader {
-  background: linear-gradient(to bottom, rgba(0, 0, 0, 0.78), rgba(0, 0, 0, 0)) !important;
+  background: linear-gradient(to bottom, rgba(0, 0, 0, 0.72), rgba(0, 0, 0, 0)) !important;
+  border-bottom: 0 !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
 }
 
 .mdl-slider-background-lower,

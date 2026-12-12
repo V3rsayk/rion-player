@@ -1,4 +1,3 @@
-### Silent Automatic Updates
-- **Sleek updating window** shows live download progress and version info in dark obsidian with zero prompts or dialogs
-- **No setup wizard** — updates install silently in the background and automatically reopen Rion Player right where you left off
-- **What’s New after updating** appears cleanly once the new version launches
+### Video Player Fix
+- **Fixed top bar covering video playback** in both windowed and fullscreen modes so 16:9 videos render cleanly edge-to-edge and any letterbox bars stay centered
+- **Cleaner video overlay header** uses a soft transparent fade instead of a solid bar or top border line
