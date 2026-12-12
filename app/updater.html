@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; form-action 'none'; base-uri 'none'">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Updating Rion Player</title>
+  <link rel="stylesheet" href="updater.css">
+  <script defer src="updater.js"></script>
+</head>
+<body>
+  <main class="card" aria-live="polite">
+    <div class="emblem" id="emblem">
+      <svg class="ring" viewBox="0 0 88 88" width="88" height="88" aria-hidden="true">
+        <circle class="ring-track" cx="44" cy="44" r="40" />
+        <circle class="ring-fill" id="ring-fill" cx="44" cy="44" r="40" />
+      </svg>
+      <img class="mark" src="../assets/icon.png" width="52" height="52" alt="">
+    </div>
+
+    <div class="version-pill" id="version-pill">
+      <span id="current-version"></span>
+      <span class="arrow" aria-hidden="true">→</span>
+      <span class="next-version" id="next-version"></span>
+    </div>
+
+    <h1 id="heading">Updating Rion Player</h1>
+
+    <div class="progress">
+      <div class="progress-track" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="progress-track">
+        <div class="progress-fill" id="progress-fill"></div>
+      </div>
+      <div class="progress-meta">
+        <span id="status-text">Downloading update</span>
+        <span class="metrics" id="metrics-text">0%</span>
+      </div>
+    </div>
+
+    <p class="footnote">Rion Player will reopen automatically</p>
+  </main>
+</body>
+</html>

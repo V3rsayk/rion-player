@@ -7,10 +7,10 @@ const { serverOrigin, chooseRelease, resolveWindowBounds, MIN_WINDOW } = require
 const { parseReleaseNotes } = require('./notes.cjs');
 
 const repo = 'https://github.com/V3rsayk/rion-player';
-const releaseApi = 'https://api.github.com/repos/V3rsayk/rion-player/releases/latest';
 const iconPath = join(__dirname, '..', 'assets', 'icon.png');
 const setupPath = join(__dirname, 'connect.html');
 const newsPath = join(__dirname, 'whats-new.html');
+const updaterPath = join(__dirname, 'updater.html');
 const themeCss = readFileSync(join(__dirname, 'theme.css'), 'utf8');
 const bundledRelease = {
   version: app.getVersion(),
@@ -22,12 +22,13 @@ let settingsPath;
 let player;
 let connect;
 let newsWindow;
+let updaterWindow;
 let activeNews;
 let themeCssKey;
 let checkingNews = false;
 let manualUpdateCheck = false;
-let updateState = null;
-let pendingUpdate = null;
+let updaterState = null;
+let isInstallingUpdate = false;
 
 function canAutoUpdate() {
   if (!app.isPackaged) return false;
@@ -47,24 +48,47 @@ function saveSettings(changes) {
   settings = next;
 }
 
-function pushUpdateState(state) {
-  updateState = state;
-  if (activeNews && activeNews.online) {
-    activeNews.updateState = state;
-  }
-  if (newsWindow && !newsWindow.isDestroyed()) {
-    newsWindow.webContents.send('news:state', state);
+function pushUpdaterState(state) {
+  updaterState = state;
+  if (updaterWindow && !updaterWindow.isDestroyed()) {
+    updaterWindow.webContents.send('updater:state', state);
   }
 }
 
-function normalizeUpdaterNotes(raw) {
-  if (typeof raw === 'string') {
-    return raw.replace(/<[^>]+>/g, '').trim();
+function openUpdaterWindow() {
+  if (updaterWindow && !updaterWindow.isDestroyed()) {
+    updaterWindow.focus();
+    return;
   }
-  if (Array.isArray(raw)) {
-    return raw.map(entry => (entry?.note ? String(entry.note).replace(/<[^>]+>/g, '').trim() : '')).filter(Boolean).join('\n');
-  }
-  return '';
+
+  updaterWindow = new BrowserWindow({
+    title: 'Updating Rion Player',
+    icon: iconPath,
+    width: 400,
+    height: 292,
+    frame: false,
+    resizable: false,
+    maximizable: false,
+    minimizable: false,
+    center: true,
+    backgroundColor: '#0f1116',
+    webPreferences: {
+      preload: join(__dirname, 'preload-updater.cjs'),
+      contextIsolation: true,
+      sandbox: true,
+      nodeIntegration: false
+    }
+  });
+  updaterWindow.webContents.on('will-navigate', event => event.preventDefault());
+  updaterWindow.webContents.setWindowOpenHandler(() => ({ action: 'deny' }));
+  updaterWindow.on('closed', () => {
+    updaterWindow = undefined;
+    if (!isInstallingUpdate && player && !player.isDestroyed() && !player.isVisible()) {
+      player.show();
+      player.focus();
+    }
+  });
+  void updaterWindow.loadFile(updaterPath);
 }
 
 async function syncPlayerTheme(window = player) {
@@ -230,19 +254,6 @@ function showPlayer(page) {
   });
 }
 
-async function latestRelease() {
-  try {
-    const response = await net.fetch(releaseApi, {
-      headers: { Accept: 'application/vnd.github+json', 'User-Agent': 'Rion-Player' },
-      redirect: 'error',
-      signal: AbortSignal.timeout(4000)
-    });
-    return response.ok ? await response.json() : null;
-  } catch {
-    return null;
-  }
-}
-
 function openNewsWindow(release, manual) {
   if (newsWindow && !newsWindow.isDestroyed()) {
     newsWindow.focus();
@@ -250,14 +261,14 @@ function openNewsWindow(release, manual) {
   }
 
   const parent = connect || player;
-  if (!parent || parent.isDestroyed()) return;
+  if (!parent || parent.isDestroyed() || !parent.isVisible()) return;
 
   activeNews = {
     version: release.version,
-    online: Boolean(release.online),
+    online: false,
     manual: Boolean(manual),
     blocks: parseReleaseNotes(release.notes),
-    updateState: release.online ? updateState : null
+    updateState: null
   };
 
   newsWindow = new BrowserWindow({
@@ -282,7 +293,7 @@ function openNewsWindow(release, manual) {
   newsWindow.webContents.on('will-navigate', event => event.preventDefault());
   newsWindow.webContents.setWindowOpenHandler(() => ({ action: 'deny' }));
   newsWindow.on('closed', () => {
-    if (activeNews && !activeNews.manual && !activeNews.online) {
+    if (activeNews && !activeNews.manual) {
       saveSettings({ lastSeen: activeNews.version });
     }
     activeNews = undefined;
@@ -292,16 +303,14 @@ function openNewsWindow(release, manual) {
 }
 
 async function showNews(manual) {
-  if (checkingNews) return;
+  if (checkingNews || updaterWindow) return;
   checkingNews = true;
   try {
-    if (pendingUpdate && (manual || settings.lastSeen !== pendingUpdate.version)) {
-      openNewsWindow(pendingUpdate, manual);
-      return;
-    }
-    const release = chooseRelease(bundledRelease, await latestRelease(), manual ? undefined : settings.lastSeen);
+    const release = manual
+      ? { ...bundledRelease, online: false }
+      : chooseRelease(bundledRelease, null, settings.lastSeen);
     const window = connect || player;
-    if (!release || !window || window.isDestroyed()) return;
+    if (!release || !window || window.isDestroyed() || !window.isVisible()) return;
     openNewsWindow(release, manual);
   } catch (error) {
     console.error('Could not show release notes:', error.message);
@@ -319,29 +328,56 @@ function configureAutoUpdater() {
   autoUpdater.allowDowngrade = false;
   autoUpdater.logger = null;
 
-  autoUpdater.on('update-available', async info => {
+  autoUpdater.on('update-available', info => {
     manualUpdateCheck = false;
-    const github = await latestRelease();
-    const notes = (github?.tag_name === 'v' + info.version && typeof github.body === 'string' && github.body.trim())
-      ? github.body
-      : normalizeUpdaterNotes(info.releaseNotes);
-    pendingUpdate = { version: info.version, notes, online: true };
-    pushUpdateState({ status: 'downloading', percent: 0 });
-    openNewsWindow(pendingUpdate, true);
+    isInstallingUpdate = false;
+    if (newsWindow && !newsWindow.isDestroyed()) newsWindow.close();
+    if (player && !player.isDestroyed() && player.isVisible()) {
+      const normal = player.getNormalBounds();
+      saveSettings({
+        windowBounds: {
+          x: normal.x,
+          y: normal.y,
+          width: normal.width,
+          height: normal.height,
+          maximized: player.isMaximized()
+        }
+      });
+      player.hide();
+    }
+    pushUpdaterState({
+      status: 'downloading',
+      currentVersion: app.getVersion(),
+      nextVersion: info.version,
+      percent: 0,
+      transferred: 0,
+      total: 0
+    });
+    openUpdaterWindow();
   });
 
   autoUpdater.on('download-progress', progress => {
-    pushUpdateState({ status: 'downloading', percent: progress.percent || 0 });
+    pushUpdaterState({
+      ...(updaterState || { currentVersion: app.getVersion() }),
+      status: 'downloading',
+      percent: progress.percent || 0,
+      transferred: progress.transferred || 0,
+      total: progress.total || 0
+    });
   });
 
   autoUpdater.on('update-downloaded', info => {
-    if (!pendingUpdate) {
-      pendingUpdate = { version: info.version, notes: normalizeUpdaterNotes(info.releaseNotes), online: true };
-    }
-    pushUpdateState({ status: 'ready', percent: 100 });
-    if (!newsWindow || newsWindow.isDestroyed()) {
-      openNewsWindow(pendingUpdate, true);
-    }
+    pushUpdaterState({
+      ...(updaterState || { currentVersion: app.getVersion() }),
+      nextVersion: info.version || updaterState?.nextVersion,
+      status: 'installing',
+      percent: 100
+    });
+    openUpdaterWindow();
+    setTimeout(() => {
+      isInstallingUpdate = true;
+      autoUpdater.quitAndInstall(true, true);
+    }, 450);
   });
 
   autoUpdater.on('update-not-available', () => {
@@ -359,9 +395,14 @@ function configureAutoUpdater() {
   autoUpdater.on('error', () => {
     const wasManual = manualUpdateCheck;
     manualUpdateCheck = false;
-    if (pendingUpdate) {
-      pushUpdateState({ status: 'error' });
-    } else if (wasManual) {
+    isInstallingUpdate = false;
+    updaterState = null;
+    if (updaterWindow && !updaterWindow.isDestroyed()) updaterWindow.close();
+    if (player && !player.isDestroyed() && !player.isVisible()) {
+      player.show();
+      player.focus();
+    }
+    if (wasManual) {
       const window = connect || player;
       if (window && !window.isDestroyed()) {
         void dialog.showMessageBox(window, {
@@ -380,8 +421,8 @@ async function checkForUpdates(manual) {
     if (manual) await showNews(true);
     return;
   }
-  if (updateState?.status === 'ready' && pendingUpdate) {
-    openNewsWindow(pendingUpdate, true);
+  if (updaterWindow && !updaterWindow.isDestroyed()) {
+    updaterWindow.focus();
     return;
   }
   manualUpdateCheck = Boolean(manual);
@@ -400,6 +441,11 @@ function isSetupRequest(event) {
 function isNewsRequest(event) {
   return newsWindow && event.senderFrame === newsWindow.webContents.mainFrame
     && event.senderFrame.url === pathToFileURL(newsPath).href;
+}
+
+function isUpdaterRequest(event) {
+  return updaterWindow && event.senderFrame === updaterWindow.webContents.mainFrame
+    && event.senderFrame.url === pathToFileURL(updaterPath).href;
 }
 
 function refreshMenu() {
@@ -464,6 +510,8 @@ ipcMain.handle('setup:connect', async (event, value) => {
   }
 });
 
+ipcMain.handle('updater:data', event => isUpdaterRequest(event) ? updaterState : null);
+
 ipcMain.handle('news:data', event => isNewsRequest(event) && activeNews ? {
   version: activeNews.version,
   online: activeNews.online,
@@ -474,10 +522,6 @@ ipcMain.handle('news:data', event => isNewsRequest(event) && activeNews ? {
 ipcMain.handle('news:action', async (event, kind) => {
   if (!isNewsRequest(event) || !activeNews) return;
   const { version } = activeNews;
-  if (kind === 'install' && updateState?.status === 'ready') {
-    autoUpdater.quitAndInstall(false, true);
-    return;
-  }
   if (kind === 'open') {
     await shell.openExternal(repo + '/releases/tag/v' + version);
   }
@@ -493,7 +537,7 @@ if (app.commandLine.hasSwitch('no-sandbox')) {
   app.quit();
 } else {
   app.on('second-instance', () => {
-    const window = newsWindow || connect || player;
+    const window = updaterWindow || newsWindow || connect || player;
     if (window?.isMinimized()) window.restore();
     window?.focus();
   });

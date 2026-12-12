@@ -1,6 +1,6 @@
 {
   "name": "rion-player",
-  "version": "1.5.0",
+  "version": "1.6.0",
   "description": "A desktop player for your Jellyfin server.",
   "author": "Rion Player contributors",
   "license": "MIT",
@@ -41,9 +41,8 @@
       "syncDesktopName": true
     },
     "nsis": {
-      "oneClick": false,
-      "perMachine": false,
-      "allowToChangeInstallationDirectory": true
+      "oneClick": true,
+      "perMachine": false
     },
     "appImage": {
       "executableArgs": []

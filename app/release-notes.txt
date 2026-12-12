@@ -1,6 +1,4 @@
-### Window & Layout
-- **Larger default window** opens at `1440×900` (automatically fitting smaller laptop screens) for a roomier desktop layout
-- **Remembers window position, size, and maximized state** when closed and restores it exactly as you left it on the next launch (safely recentering if a monitor is unplugged)
-
-### Consistent Episode Alignment
-- **Aligned Episodes list across every TV view** keeps episode rows in the exact same content column on both Series and Episode pages
+### Silent Automatic Updates
+- **Sleek updating window** shows live download progress and version info in dark obsidian with zero prompts or dialogs
+- **No setup wizard** — updates install silently in the background and automatically reopen Rion Player right where you left off
+- **What’s New after updating** appears cleanly once the new version launches
